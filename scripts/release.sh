@@ -40,9 +40,9 @@ rm -rf "$DIST" && mkdir -p "$DIST"
 BODY="$(printf '%s\n\nWindows 64-bit VST3: unzip %s.vst3 into C:\\Program Files\\Common Files\\VST3.\n\nBuilt from %s with fjaru-ui %s.' \
     "${NOTES:-$NAME $VERSION}" "$NAME" "$(git rev-parse --short HEAD)" "$KIT")"
 
-# No GitHub repo yet: create it (private) under the logged-in account.
+# No GitHub repo yet: create it (public: plugin-rules.md, rule 27) under the logged-in account.
 if ! git remote get-url origin >/dev/null 2>&1; then
-    "$GH" repo create "$NAME" --private --source . --remote origin
+    "$GH" repo create "$NAME" --public --source . --remote origin
 fi
 git tag -a "$TAG" -m "$NAME $VERSION" 2>/dev/null || true
 # Big pushes (screenshots, audio) otherwise fail with HTTP 401 through gh's credential helper.
