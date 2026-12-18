@@ -45,6 +45,8 @@ if ! git remote get-url origin >/dev/null 2>&1; then
     "$GH" repo create "$NAME" --private --source . --remote origin
 fi
 git tag -a "$TAG" -m "$NAME $VERSION" 2>/dev/null || true
+# Big pushes (screenshots, audio) otherwise fail with HTTP 401 through gh's credential helper.
+git config http.postBuffer 157286400
 git push origin HEAD "$TAG"
 "$GH" release create "$TAG" "$ZIP" --title "$NAME $VERSION" --notes "$BODY"
 echo ">> Released: $("$GH" release view "$TAG" --json url --jq .url)"
