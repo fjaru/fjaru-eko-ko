@@ -77,4 +77,11 @@ if(FJARU_BUILD_TOOLS)
     target_compile_features(eko_engine_test PRIVATE cxx_std_20)
     target_link_libraries(eko_engine_test PRIVATE EkoKo)
 
+    # The README's sound example (docs/eko-ko-example.mp3): eko_render_example <out.wav>.
+    add_executable(eko_render_example tests/RenderExample.cpp)
+    target_include_directories(eko_render_example PRIVATE src $<TARGET_PROPERTY:EkoKo,INCLUDE_DIRECTORIES>)
+    target_compile_definitions(eko_render_example PRIVATE $<TARGET_PROPERTY:EkoKo,COMPILE_DEFINITIONS>)
+    target_compile_features(eko_render_example PRIVATE cxx_std_20)
+    target_link_libraries(eko_render_example PRIVATE EkoKo juce::juce_audio_formats)
+
 endif()

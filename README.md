@@ -10,6 +10,13 @@ from the centre as traces, and when a trace reaches a dot, that dot echoes.
 - Several dots make a multi-tap delay drawn as a constellation; moving a dot moves its echo in time
   and space at once.
 
+![fjaru-eko-ko: the map with three dots echoing, the tiles and the falloff curve](docs/screenshot.png)
+
+**Listen:** [eko-ko-example.mp3](docs/eko-ko-example.mp3) (44 s, headphones: echoes behind you sound
+behind you). A plucked phrase dry for 2 bars, then through the default three dots (0:04), then six
+dots taking TURNS clockwise, one per 1/8 (0:16), then RICOCHET, the echoes bouncing between the dots
+(0:28). Rendered by `tests/RenderExample.cpp` through the plugin itself.
+
 ## Playing it
 
 - **Map:** left click empty = new dot (up to 16), drag = move, right click = delete. Wheel on a dot =
