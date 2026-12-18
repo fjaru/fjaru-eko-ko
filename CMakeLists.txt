@@ -1,7 +1,13 @@
 cmake_minimum_required(VERSION 3.22)
 
 # fjaru-eko-ko: a delay you place: dots on a map of the space around you echo when the traces reach them.
-project(EKO_KO VERSION 0.0.1 LANGUAGES C CXX)
+# The version: year month day + that day's count, from 1 (2612181 = 2026-12-18, the first).
+# Shown small after the name; hosts get it as 26.1218.1. Bump it for every release.
+set(FJARU_VERSION 2612181)
+string(SUBSTRING ${FJARU_VERSION} 0 2 _yy)
+string(SUBSTRING ${FJARU_VERSION} 2 4 _mmdd)
+string(SUBSTRING ${FJARU_VERSION} 6 -1 _n)
+project(EKO_KO VERSION ${_yy}.${_mmdd}.${_n} LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
