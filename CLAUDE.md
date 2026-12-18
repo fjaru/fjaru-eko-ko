@@ -39,5 +39,6 @@ Look at the snapshots before reporting a UI change.
   mirror folder in `scripts/build-win.sh`, before the first build.
 - Parameter IDs are saved in sessions: never rename, only add.
 - Fixed UI sizes: text is cut off, never resized to fit.
-- Do not commit unless asked. Local only, never pushed.
+- Do not commit unless asked. GitHub: github.com/fjaru/fjaru-eko-ko (private); push / release only
+  when asked, with `scripts/release.sh` (bump `FJARU_VERSION` first: year month day + count).
 - Replies are read aloud (TTS): open with one or two plain sentences that make sense spoken.

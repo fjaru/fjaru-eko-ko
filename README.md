@@ -1,43 +1,51 @@
-# fjaru-template
+# fjaru-eko-ko
 
-A silent fjaru plugin (VST3 + Standalone): audio passes through untouched, and the whole standard
-interface works. It is the reference for what a fjaru plugin looks like, and the starting point of
-a new one. Built on the shared kit in `../fjaru-ui`; the rules are in the kit's `docs/plugin-style.md`.
+An experimental delay you **place** instead of dial (VST3, Windows). The plugin is a top-down map
+of the space around you, with the sound in the centre. You drop dots on it; the sound shoots out
+from the centre as traces, and when a trace reaches a dot, that dot echoes.
 
-- **PLAY:** two XY pads (pad A, pad B). The four axes are what you automate in fjarudaw.
-- **EDIT:** eight placeholder sound parameters, P1-P8, as square fill tiles.
-- **Dice** (header, both pages): new homes and a new routing of what the pads move. Right click: back.
-- **Column** (right, both pages): MIX, OUT, LIMIT, DELTA.
+- **Distance from the centre = delay time**, on tempo rings (they snap; hold Shift to place freely).
+- **Direction = where the echo comes from**: left / right, and in front of or behind you (a head
+  model: echoes behind you sound behind you).
+- Several dots make a multi-tap delay drawn as a constellation; moving a dot moves its echo in time
+  and space at once.
 
-## Setup and build
+## Playing it
+
+- **Map:** left click empty = new dot (up to 16), drag = move, right click = delete. Wheel on a dot =
+  its level, Alt + wheel = its material (hard click to soft wash), double click = reset.
+  Wheel on empty = STRETCH (every echo later / earlier), right drag on empty = ROTATE the whole map.
+- **FALLOFF curve** (under the tiles): level by distance, drawn freely: a gentle fade or a plateau
+  and a sudden wall.
+- **TURNS:** dots take turns, one per STEP (1/16 to 1 bar, locked to the song), in an ORDER: around,
+  out, in, bounce, or dice. 0 % = all together.
+- **RICOCHET** (column): instead of repeating itself, each dot bounces its echo to the other dots,
+  so the distance between dots matters: tight clusters ring metallic, scattered dots bounce long rhythms.
+- **ECHOES / SPACE:** FEEDBACK, AIR (far echoes darker), BEHIND (echoes behind you muffled), HEAD,
+  DIFFUSE, WIDTH; SIZE = time from the centre to the edge (1/2 to 4 bars).
+- The map is alive: hits in the input send rings out, dots glow as they echo.
+
+## Install
+
+Download the zip from [Releases](../../releases), unzip `fjaru-eko-ko.vst3` into
+`C:\Program Files\Common Files\VST3`. The number after the name in the plugin (e.g. 2612181) is
+its version: year, month, day, and that day's build.
+
+## Build
+
+Needs the shared interface kit [fjaru-ui](../fjaru-ui) next to this folder, and JUCE (a submodule).
 
 ```bash
-git submodule update --init          # JUCE 9.0.6 in libs/JUCE
-scripts/build-win.sh                 # Windows VST3 (MSVC, from WSL), installs to Common Files\VST3
-scripts/build-win.sh --no-install
+git submodule update --init                 # JUCE in libs/JUCE
+scripts/build-win.sh                        # Windows VST3 (MSVC, from WSL), installs to Common Files\VST3
+cmake -S . -B build-snap -G Ninja -DCMAKE_BUILD_TYPE=Release && ninja -C build-snap
+build-snap/fjaru_editor_snapshot /some/dir  # renders the editor, checks the gestures
+build-snap/eko_engine_test                  # checks the sound (exit code = failures)
 ```
 
-`../fjaru-ui` must sit next to this folder (the script mirrors both to `C:\dev`).
+## Releasing
 
-Fast check on Linux (renders the editor to PNGs and checks the gestures, the dice, saving):
+Bump `FJARU_VERSION` in `CMakeLists.txt` (year month day + that day's count), commit, then
+`scripts/release.sh "what changed"`: builds, zips, tags and creates the GitHub Release.
 
-```bash
-cmake -S . -B build-snap -G Ninja -DCMAKE_BUILD_TYPE=Release && ninja -C build-snap fjaru_editor_snapshot
-build-snap/fjaru_editor_snapshot /some/dir
-```
-
-## A new plugin from the template
-
-1. Copy the folder (without `build*`), rename it, and in `CMakeLists.txt` set a new `PLUGIN_CODE`
-   (4 chars, exactly one capital, unused by the other fjaru plugins), `PRODUCT_NAME`, the target
-   name, and in `scripts/build-win.sh` the names.
-2. Pick a colour scheme (plugin-style.md, "Each plugin has its own colour scheme"), set it in
-   `PluginEditor.cpp`, and add the plugin to the guide's table.
-3. Name the sound parameters in `PluginProcessor.cpp` (`sounds()`): ID, name, default, one line
-   of description. 0..1 each; the DSP maps them to real units.
-4. Write the sound in `processBlock()`, between `core.begin()` and `core.end()`. Sound parameter i
-   is `core.macros().value (i)`, already moved by the pads and glided.
-5. If a pad is not the right interface for a slot, write a `fjaru::ui::Surface` and put it there:
-   `setSurface (1, ...)` in the editor (fewer pads: `kNumPads`).
-6. Set-and-forget switches go in the column: their parameter in `createLayout()`, then
-   `addColumnSwitch` / `addColumnChoice` in the editor.
+The design and its decisions: [DESIGN.md](DESIGN.md).
